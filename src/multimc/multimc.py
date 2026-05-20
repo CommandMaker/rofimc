@@ -21,8 +21,11 @@
 # you are looking for the "instance" submodule
 #======================================================================
 
+import os
 from subprocess import run
 from os import X_OK, access, path
+
+from src.multimc.instance.instance import MinecraftInstance
 
 class MultiMC:
 
@@ -75,6 +78,27 @@ class MultiMC:
         '''
         _, status = self.__run_shell(['--launch', instance_name])
         return status
+
+
+    def list_instances(self) -> list[MinecraftInstance]:
+        '''
+        Return the list of instances as classes
+
+        @return {list[MinecraftInstance]} The list of instance as usable objects
+        '''
+        instanceFolder = path.join(self.data_path, 'instances')
+
+        if not path.exists(instanceFolder) or not path.isdir(instanceFolder):
+            raise Exception('The instances folder does not exists or is not a folder')
+
+        folder_list = os.listdir(instanceFolder)
+        instances: list[MinecraftInstance] = []
+
+        for instance in folder_list:
+            if instance != '_LAUNCHER_TEMP' and path.isdir(path.join(instanceFolder, instance)):
+                instances += [MinecraftInstance(path.join(instanceFolder, instance))]
+
+        return instances
 
 
     def __run_shell(self, args: list[str], input: str | None = None) -> tuple[str, int]:
